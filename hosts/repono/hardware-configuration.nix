@@ -19,9 +19,9 @@
     };
 
   fileSystems."/mnt/storage" =
-    { device = "1:2:3";
+    { device = "/mnt/disk*";
       fsType = "fuse.mergerfs";
-      options = [ "allow_other" "default" ]; 
+      options = [ "cache.files=partial" "dropcacheonclose=true" "category.create=mfs" "allow_other" "nofail" ]; 
     };
 
   fileSystems."/mnt/disk3" =

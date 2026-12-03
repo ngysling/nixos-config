@@ -36,7 +36,9 @@
     }; 
   environment.systemPackages = [ 
      pkgs.mergerfs
+     pkgs.autorestic
   ]; 
+  programs.fuse.userAllowOther = true; 
   networking = {
     hostName = "repono";
     hostId = "9b5cbef2";
