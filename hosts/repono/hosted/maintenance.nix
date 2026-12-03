@@ -157,10 +157,10 @@
       };
   };
   
-  systemd.services."autorestic" = {
+  systemd.services."autorestic-backup" = {
     script = ''
       HC_UUID=$(cat ${config.sops.secrets.autorestic_hc_uuid.path})
-      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- /run/current-system/sw/bin/autorestic backup --restic-bin /run/current-system/sw/bin/restic -av -c /home/nate/.autorestic.yml --ci cron
+      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- ${pkgs.autorestic}/bin/autorestic backup --restic-bin ${pkgs.restic}/bin/restic -av -c /etc/autorestic/.autorestic.yml --ci cron
     '';
     serviceConfig = {
       Type = "oneshot";
@@ -172,7 +172,7 @@
   systemd.services."baikal-backup" = {
     script = ''
       HC_UUID=$(cat ${config.sops.secrets.baikal_backup_hc_uuid.path})
-      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- /run/current-system/sw/bin/cp -r /opt/baikal/data /mnt/tank/data/backups/baikal
+      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- /run/current-system/sw/bin/cp -r /var/lib/baikal /mnt/tank/data/backups
     '';
     serviceConfig = {
       Type = "oneshot";
