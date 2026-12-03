@@ -20,7 +20,7 @@
     };
     baikal-backup = {
       isSystemUser = true;
-      group = "baikal-backup";
+      group = "baikal";
       description = "Service account for Baikal contacts/calendar backup";
     };
   };

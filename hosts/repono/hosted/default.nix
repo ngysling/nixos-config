@@ -4,5 +4,6 @@
     ./samba.nix
     ./wireguard.nix
     ./maintenance.nix
+    ./baikal.nix
   ]; 
 }
