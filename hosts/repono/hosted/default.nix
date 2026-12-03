@@ -5,5 +5,6 @@
     ./wireguard.nix
     ./maintenance.nix
     ./baikal.nix
+    ./traefik.nix
   ]; 
 }
