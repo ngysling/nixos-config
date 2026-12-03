@@ -4,7 +4,6 @@ let
   # name -> traefik service
   # add a simple service name here
   routed = {
-    baikal = "baikal";             # defined below
     clipface = "clipface@docker";  # defined by container labels
     plex = "plex@docker";
 #    vaultwarden = "vaultwarden"; 
@@ -29,7 +28,6 @@ in
     content = builtins.toJSON {
       http = {
         inherit routers;
-        services.baikal.loadBalancer.servers = [ { url = "http://127.0.0.1:8081"; } ];
 #        services.vaultwarden.loadBalancer.servers = [ { url = "http://127.0.0.1:4921"; }]; 
       };
       tls.options.default.minVersion = "VersionTLS12";

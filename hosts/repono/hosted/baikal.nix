@@ -5,6 +5,8 @@
     # Runs by default as baikal:baikal
   };
   services.nginx.virtualHosts."baikal".listen = [
-      { addr = "127.0.0.1"; port = 8081; }
+      { addr = "0.0.0.0"; port = 8081; }
   ];
+  networking.firewall.allowedTCPPorts = [ 8081 ]; 
+  # like vw not a huge fan but it works so
 }
