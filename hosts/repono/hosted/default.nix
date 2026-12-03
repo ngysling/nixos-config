@@ -6,5 +6,6 @@
     ./maintenance.nix
     ./baikal.nix
     ./traefik.nix
+    ./vaultwarden.nix
   ]; 
 }
