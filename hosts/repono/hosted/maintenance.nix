@@ -82,47 +82,47 @@
     };
   };
   
-  systemd.timers."bitwarden-backup" = {
-    wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "daily";
-        Persistent = true;
-        Unit = "bitwarden-backup.service";
-      };
-  };
-  
-  systemd.services."bitwarden-backup" = {
-    script = ''
-      DATADIR=/opt/vaultwarden
-      RETENTION_TIME_DAYS=3
-      HC_UUID=$(cat ${config.sops.secrets.bw_backup_hc_uuid.path})
-  
-      function initial() {
-        [[ -d $DATADIR/backups ]] || ${pkgs.coreutils}/bin/mkdir $DATADIR/backups
-      }
-  
-      function backup() {
-        ${pkgs.sqlite}/bin/sqlite3 $DATADIR/data/db.sqlite3 "VACUUM INTO '$DATADIR/backups/db-$(date '+%Y%m%d-%H%M').sqlite3'"
-        ${pkgs.coreutils}/bin/echo "Backed up vaultwarden sqlite3 on $(${pkgs.coreutils}/bin/date '+%Y%m%d-%H%M')"
-        ${pkgs.coreutils}/bin/cp -r $DATADIR/data/attachments $DATADIR/backups/attachments-$(${pkgs.coreutils}/bin/date '+%Y%m%d-%H%M')
-      }
-  
-      function cleanup() {
-       [[ -f $DATADIR/backups/* ]] && ${pkgs.findutils}/bin/find $DATADIR/backups/ -mindepth 1 -type f -mtime +$RETENTION_TIME_DAYS -delete
-       ${pkgs.coreutils}/bin/echo "Cleaned up all backups older than" $RETENTION_TIME_DAYS "days"
-     }
-  
-     initial
-     backup
-     cleanup
-     ${pkgs.curl}/bin/curl --retry 3 https://hc-ping.com/$HC_UUID/$?
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      User = "bw-backup";
-      Group = "bw-backup"; 
-    };
-  };
+#  systemd.timers."bitwarden-backup" = {
+#    wantedBy = [ "timers.target" ];
+#      timerConfig = {
+#        OnCalendar = "daily";
+#        Persistent = true;
+#        Unit = "bitwarden-backup.service";
+#      };
+#  };
+#  
+#  systemd.services."bitwarden-backup" = {
+#    script = ''
+#      DATADIR=/opt/vaultwarden
+#      RETENTION_TIME_DAYS=3
+#      HC_UUID=$(cat ${config.sops.secrets.bw_backup_hc_uuid.path})
+#  
+#      function initial() {
+#        [[ -d $DATADIR/backups ]] || ${pkgs.coreutils}/bin/mkdir $DATADIR/backups
+#      }
+#  
+#      function backup() {
+#        ${pkgs.sqlite}/bin/sqlite3 $DATADIR/data/db.sqlite3 "VACUUM INTO '$DATADIR/backups/db-$(date '+%Y%m%d-%H%M').sqlite3'"
+#        ${pkgs.coreutils}/bin/echo "Backed up vaultwarden sqlite3 on $(${pkgs.coreutils}/bin/date '+%Y%m%d-%H%M')"
+#        ${pkgs.coreutils}/bin/cp -r $DATADIR/data/attachments $DATADIR/backups/attachments-$(${pkgs.coreutils}/bin/date '+%Y%m%d-%H%M')
+#      }
+#  
+#      function cleanup() {
+#       [[ -f $DATADIR/backups/* ]] && ${pkgs.findutils}/bin/find $DATADIR/backups/ -mindepth 1 -type f -mtime +$RETENTION_TIME_DAYS -delete
+#       ${pkgs.coreutils}/bin/echo "Cleaned up all backups older than" $RETENTION_TIME_DAYS "days"
+#     }
+#  
+#     initial
+#     backup
+#     cleanup
+#     ${pkgs.curl}/bin/curl --retry 3 https://hc-ping.com/$HC_UUID/$?
+#    '';
+#    serviceConfig = {
+#      Type = "oneshot";
+#      User = "bw-backup";
+#      Group = "bw-backup"; 
+#    };
+#  };
   
   systemd.timers."zpool-scrub" = {
     wantedBy = [ "timers.target" ];
@@ -151,7 +151,7 @@
   systemd.timers."autorestic" = {
     wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = "daily"; 
+        OnCalendar = "03:00"; 
         Persistent = true;
         Unit = "autorestic.service";
       };
@@ -160,32 +160,49 @@
   systemd.services."autorestic-backup" = {
     script = ''
       HC_UUID=$(cat ${config.sops.secrets.autorestic_hc_uuid.path})
-      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- ${pkgs.autorestic}/bin/autorestic backup --restic-bin ${pkgs.restic}/bin/restic -av -c /etc/autorestic/.autorestic.yml --ci cron
+      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- ${pkgs.writeShellScript "autorestic-run" ''
+	set -e
+	${pkgs.findutils}/bin/find /var/backup/vaultwarden/db.sqlite3 -mmin -360 | ${pkgs.gnugrep}/bin/grep -q .
+        exec ${pkgs.autorestic}/bin/autorestic backup --restic-bin ${pkgs.restic}/bin/restic -av -c /var/lib/autorestic/.autorestic.yml --ci
+      ''}
     '';
     serviceConfig = {
+      ExecStartPre = [ 
+        "+${pkgs.coreutils}/bin/install -o autorestic-backup -D -g autorestic-backup -m 0400 /root/.autorestic.yml /var/lib/autorestic/.autorestic.yml" 
+        "+${pkgs.coreutils}/bin/mkdir -p /var/lib/autorestic/cache"	
+	"+${pkgs.coreutils}/bin/chown -R root:autorestic-backup /var/lib/autorestic"
+	"+${pkgs.coreutils}/bin/chown -R autorestic-backup:autorestic-backup /var/lib/autorestic/cache"
+	"+${pkgs.coreutils}/bin/chmod 770 /var/lib/autorestic"
+      ];
+      # + runs line as root
       Type = "oneshot";
       User = "autorestic-backup";
       Group = "autorestic-backup"; 
+      AmbientCapabilities = [ "CAP_DAC_READ_SEARCH" ]; # ignore fs permissions for reads
+      CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
+      NoNewPrivileges = true; 
+      CacheDirectory = "autorestic"; 
     };
+    environment.RESTIC_CACHE_DIR = "/var/lib/autorestic/cache"; 
   };
-  
-  systemd.services."baikal-backup" = {
-    script = ''
-      HC_UUID=$(cat ${config.sops.secrets.baikal_backup_hc_uuid.path})
-      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- /run/current-system/sw/bin/cp -r /var/lib/baikal /mnt/tank/data/backups
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      User = "baikal-backup";
-      Group = "baikal-backup"; 
-    };
-  };
-  systemd.timers."baikal-backup" = {
-    wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "daily";
-        Persistent = "true"; 
-        Unit = "baikal-backup.service";
-      };
-  };
+
+#  systemd.services."baikal-backup" = {
+#    script = ''
+#      HC_UUID=$(cat ${config.sops.secrets.baikal_backup_hc_uuid.path})
+#      ${pkgs.runitor}/bin/runitor -uuid $HC_UUID -- /run/current-system/sw/bin/cp -r /var/lib/baikal /mnt/tank/data/backups
+#    '';
+#    serviceConfig = {
+#      Type = "oneshot";
+#      User = "baikal-backup";
+#      Group = "baikal-backup"; 
+#    };
+#  };
+#  systemd.timers."baikal-backup" = {
+#    wantedBy = [ "timers.target" ];
+#      timerConfig = {
+#        OnCalendar = "daily";
+#        Persistent = "true"; 
+#        Unit = "baikal-backup.service";
+#      };
+#  };
 }

@@ -26,4 +26,8 @@
   networking.firewall.allowedTCPPorts = [ 4921 ]; 
   # this service skips traefik. 
   # not a huge fan of this, but I'm not sure how to handle the routing otherwise off the top of my head.
+
+  systemd.tmpfiles.rules = [
+    "d /var/backup/vaultwarden 0700 vaultwarden vaultwarden -"
+  ];
 }
