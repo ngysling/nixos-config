@@ -6,7 +6,7 @@ let
   routed = {
     clipface = "clipface@docker";  # defined by container labels
     plex = "plex@docker";
-#    vaultwarden = "vaultwarden"; 
+    immich = "immich"; 
   };
 
   routers = lib.mapAttrs (name: service: {
@@ -28,7 +28,7 @@ in
     content = builtins.toJSON {
       http = {
         inherit routers;
-#        services.vaultwarden.loadBalancer.servers = [ { url = "http://127.0.0.1:4921"; }]; 
+        services.immich.loadBalancer.servers = [ { url = "http://127.0.0.1:2283"; }]; 
       };
       tls.options.default.minVersion = "VersionTLS12";
     };

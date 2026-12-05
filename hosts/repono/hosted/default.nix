@@ -7,5 +7,6 @@
     ./baikal.nix
     ./traefik.nix
     ./vaultwarden.nix
+    ./immich.nix
   ]; 
 }

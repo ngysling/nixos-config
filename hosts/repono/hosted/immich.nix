@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   services.immich = {
@@ -9,6 +9,13 @@
     mediaLocation = "/mnt/tank/pictures/immich";
     machine-learning.enable = true;
     accelerationDevices = [ "/dev/dri/renderD128" ];
+    environment.LIBVA_DRIVER_NAME = "iHD"; 
   };
+
   users.users.immich.extraGroups = [ "video" "render" ];
+
+  hardware.graphics = { 
+    enable = true;
+    extraPackages = with pkgs; [ intel-compute-runtime-legacy1 ]; 
+  }; 
 }
