@@ -20,5 +20,17 @@
         sops-nix.nixosModules.sops
       ]; 
     }; 
-  };
-} 
+	nixosConfigurations.dell-3040-2-caddy = nixpkgs.lib.nixosSystem { 
+	  inherit system;
+	  modules = [ 
+	    ./hosts/base.nix
+	    ./hosts/3040-2/configuration.nix
+		sops-nix.nixosModules.sops
+		{
+		  system.stateVersion = "25.11"; 
+		  networking.hostName = "dell-3040-2-caddy"; 
+		}
+	  ]; 
+    };
+  };  
+}
