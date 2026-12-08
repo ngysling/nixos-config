@@ -8,5 +8,6 @@
     ./traefik.nix
     ./vaultwarden.nix
     ./immich.nix
+    ./kuma.nix
   ]; 
 }
