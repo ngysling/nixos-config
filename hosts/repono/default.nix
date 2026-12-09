@@ -7,8 +7,9 @@
        ../../profiles/common.nix
      ];
     sops = { 
-      defaultSopsFile = ./secrets.yaml; 
-      age.keyFile = "/var/lib/sops-nix/keys.txt"; 
+      defaultSopsFile = ../../secrets.yaml; 
+	  age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]; 
+
       secrets = {
         wireguard_private_key = {
           mode = "0400";
