@@ -14,7 +14,8 @@ Name                    | Description
 Name                                        | Description
 ------------------------------------------- | -----------
 [repono](./hosts/repono) 	                    | Main homelab storage and light services 
-[dell-3040-2](./hosts/3040-2) 	                    | Internal reverse proxy
+[dell-3040-2](./hosts/3040-2) 	                    | Internal reverse proxy and ingress
+[dell-3040-1](./hosts/3040-1) 	                    | Internal DNS 
 
 
 

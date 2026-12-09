@@ -1,9 +1,11 @@
 keys:
   - &repono age1quz57k42dw9u2uvfryy50p0m7jpmgacm2d8fgte2v36jxmxf54uqs28h7p
+  - &dell-3040-1-agh age1c2vadg9rr3dey5k463caplq533h6qndzzvpcncpzu9tkt9ryaqqqrh2jxk
   - &dell-3040-2-caddy age1m7v7n0svyhhe28y0094ygsuswu9tf02c5kevrl8thfwgpsdcjqus8r03s9
 creation_rules:
   - path_regex: secrets.yaml$
     key_groups:
       - age:
           - *repono
+          - *dell-3040-1-agh
           - *dell-3040-2-caddy

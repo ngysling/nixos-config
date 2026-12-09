@@ -8,14 +8,14 @@
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
   security.sudo.wheelNeedsPassword = false;
 
-  sops.secrets.ts_auth_key = {}; 
+  sops.secrets."3040-2_ts_auth_key" = {}; 
   sops.secrets.cloudflare_api_key = {}; 
  
   sops = { 
     defaultSopsFile = ../../secrets.yaml; 
 	age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]; 
     secrets = {
-	  ts_auth_key = {}; 
+	  3040-2_ts_auth_key = {}; 
 	  cloudflare_api_key = {}; 
 	  base_fqdn = {}; 
     };
@@ -77,7 +77,7 @@
   services.tailscale = { 
 	 enable = true; 
 	 extraUpFlags = [ "--advertise-routes=192.168.1.0/24" ]; 
-	 authKeyFile = config.sops.secrets.ts_auth_key.path; 
+	 authKeyFile = config.sops.secrets."3040-2_ts_auth_key".path; 
   }; 
 
   services.caddy = {

@@ -32,5 +32,17 @@
 		}
 	  ]; 
     };
+	nixosConfigurations.dell-3040-1-agh = nixpkgs.lib.nixosSystem { 
+	  inherit system;
+	  modules = [ 
+	    ./hosts/base.nix
+	    ./hosts/3040-1/configuration.nix
+		sops-nix.nixosModules.sops
+		{
+		  system.stateVersion = "25.11"; 
+		  networking.hostName = "dell-3040-1-agh"; 
+		}
+	  ]; 
+    };
   };  
 }
