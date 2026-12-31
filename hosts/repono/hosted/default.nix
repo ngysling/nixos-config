@@ -9,5 +9,6 @@
     ./vaultwarden.nix
     ./immich.nix
     ./kuma.nix
+    ./immich-album-helper.nix
   ]; 
 }

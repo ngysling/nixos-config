@@ -12,10 +12,10 @@
     environment.LIBVA_DRIVER_NAME = "iHD"; 
   };
 
-  users.users.immich.extraGroups = [ "video" "render" ];
+  users.users.immich.extraGroups = [ "video" "render" "media" ];
 
   hardware.graphics = { 
     enable = true;
-    extraPackages = with pkgs; [ intel-compute-runtime-legacy1 ]; 
+    extraPackages = with pkgs; [ intel-compute-runtime-legacy1 ]; # needed to get iGPU working
   }; 
 }
